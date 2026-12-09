@@ -46,9 +46,12 @@ watch(() => props.data ,(newVal,oldVal)=> {
         let id = props?.data && Object.keys(props.data).length > 0 ? props.data.id : route.query.eid;
         const objValue = !flag ? projectData.value.ProjectRequiredComponent.filter((item) => item.id == id) : props.data;
         Data.value = flag ? objValue :objValue[0]
-        if(newVal !== oldVal)
-        isVisible.value = false 
+        // ReHub fix: hide the frame only when another view is chosen. A refresh of the same
+        // view keeps the same URL, the iframe does not reload, and onload would never fire.
+        const prevURL = URL.value
         modifyURL()
+        if(newVal?.id !== oldVal?.id && URL.value !== prevURL && Data.value?.type != 'Anything_html')
+        isVisible.value = false
     });
 })
 
